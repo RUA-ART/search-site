@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Entries</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        /* Responsive table for mobile */
+        @media screen and (max-width: 600px) {
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Search Entries</h1>
+    <input type="text" id="searchInput" placeholder="Search by name or number..." onkeyup="searchTable()">
+    <table id="dataTable">
+        <thead>
+            <tr>
+                <th>Number</th>
+                <th>Name</th>
+                <th>Statement</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+    <script>
+        // Load CSV file
+        fetch('data.csv')
+            .then(response => response.text())
+            .then(data => {
+                const rows = data.split('\n').slice(1); // Skip header
+                const tableBody = document.getElementById('tableBody');
+                let tableData = [];
+
+                // Parse CSV and populate table
+                rows.forEach(row => {
+                    if (row.trim()) {
+                        const [number, name, statement] = row.split(',').map(item => item.trim());
+                        tableData.push({ number, name, statement });
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `<td>${number}</td><td>${name}</td><td>${statement}</td>`;
+                        tableBody.appendChild(tr);
+                    }
+                });
+
+                // Search function
+                window.searchTable = function() {
+                    const input = document.getElementById('searchInput').value.toLowerCase();
+                    tableBody.innerHTML = '';
+                    tableData.forEach(item => {
+                        if (item.name.toLowerCase().includes(input) || item.number.includes(input)) {
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `<td>${item.number}</td><td>${item.name}</td><td>${item.statement}</td>`;
+                            tableBody.appendChild(tr);
+                        }
+                    });
+                };
+            })
+            .catch(error => console.error('Error loading CSV:', error));
+    </script>
+</body>
+</html>
